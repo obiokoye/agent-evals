@@ -1,0 +1,15 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      # The eval gate itself, in demo mode (no key needed): fails the build on any regression.
+      - name: Eval gate (demo mode)
+        run: python -m agent_evals run evals/support.yaml --demo --baseline evals/baseline.json --fail-on-regression
